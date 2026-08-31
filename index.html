@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marvel Universe Tracker — Lightweight Table Watchlist</title>
+  <meta name="description" content="Clean, responsive, lightweight Marvel Universe movie and series tracker with left-side checklist, Google search links, and instant progress tracking.">
+  
+  <!-- Favicon (Fallback & Initial) -->
+  <link id="appFavicon" rel="icon" type="image/jpeg" href="images.jpg">
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME DEFINITIONS (DARK / LIGHT)
+       ========================================================================== */
+    :root {
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --marvel-red: #e62429;
+      --marvel-red-hover: #b81c20;
+      
+      /* Dark Theme (Default) */
+      --bg-body: #0a0b0e;
+      --bg-surface: #12141c;
+      --bg-surface-hover: #191c28;
+      --bg-selected: #1e2232;
+      --border-color: #222634;
+      --border-subtle: #191c28;
+      
+      --text-main: #f0f2f8;
+      --text-muted: #8c93a8;
+      --text-dim: #5c6275;
+      
+      --dot-mcu: #3498db;
+      --dot-spidey: #e74c3c;
+      --dot-xmen: #f1c40f;
+      --dot-tv: #9b59b6;
+      --dot-legacy: #1abc9c;
+      
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-full: 9999px;
+      
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    [data-theme="light"] {
+      --bg-body: #f4f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-hover: #f0f2f7;
+      --bg-selected: #e8ecf5;
+      --border-color: #dbe0ea;
+      --border-subtle: #eaeef6;
+      
+      --text-main: #0f121d;
+      --text-muted: #575e73;
+      --text-dim: #8b92a6;
+      
+      --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      outline: none;
+    }
+
+    button { cursor: pointer; }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION
+       ========================================================================== */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.85rem 1.5rem;
+    }
+
+    .header-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-logo-img {
+      height: 32px;
+      width: 32px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 1.5px solid var(--marvel-red);
+    }
+
+    .brand-logo {
+      background-color: var(--marvel-red);
+      color: #ffffff;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      font-size: 1.1rem;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .header-progress-group {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex: 1;
+      max-width: 380px;
+      background-color: var(--bg-body);
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--marvel-red);
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      height: 7px;
+      background-color: var(--border-color);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--marvel-red);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .theme-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       TOOLBAR & SEARCH / FILTERS
+       ========================================================================== */
+    .toolbar {
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 1rem 1.5rem 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.55rem 0.85rem 0.55rem 2.5rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      color: var(--text-main);
+      transition: border-color 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--marvel-red);
+    }
+
+    .filter-select {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      font-size: 0.825rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .filter-select:focus, .filter-select:hover {
+      border-color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       MAIN DUAL PANE APP LAYOUT (TABLE + DETAIL PANEL)
+       ========================================================================== */
+    .app-layout {
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 1rem 1.5rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      flex: 1;
+    }
+
+    @media (max-width: 950px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==========================================================================
+       TABLE VIEW (LEFT PANE)
+       ========================================================================== */
+    .table-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .data-table th {
+      background-color: var(--bg-body);
+      color: var(--text-dim);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .table-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .table-row:hover {
+      background-color: var(--bg-surface-hover);
+    }
+
+    .table-row.selected {
+      background-color: var(--bg-selected);
+    }
+
+    .table-row.watched {
+      opacity: 0.75;
+    }
+
+    /* Checkbox Column (Far Left) */
+    .check-cell {
+      width: 44px;
+      text-align: center;
+    }
+
+    .custom-checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--text-dim);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      background-color: transparent;
+    }
+
+    .table-row:hover .custom-checkbox {
+      border-color: var(--marvel-red);
+    }
+
+    .custom-checkbox.checked {
+      background-color: #2ecc71;
+      border-color: #2ecc71;
+      color: #ffffff;
+    }
+
+    .title-cell-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cell-title {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cell-subtitle {
+      font-size: 0.775rem;
+      color: var(--text-muted);
+    }
+
+    /* Continuity dot indicator */
+    .universe-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 0.4rem;
+    }
+
+    .dot-mcu { background-color: var(--dot-mcu); }
+    .dot-spidey { background-color: var(--dot-spidey); }
+    .dot-xmen { background-color: var(--dot-xmen); }
+    .dot-tv { background-color: var(--dot-tv); }
+    .dot-legacy { background-color: var(--dot-legacy); }
+
+    .badge-tag {
+      font-size: 0.725rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-body);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      display: inline-block;
+    }
+
+    .btn-search-google {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-search-google:hover {
+      background-color: var(--marvel-red);
+      color: #ffffff;
+      border-color: var(--marvel-red);
+    }
+
+    /* ==========================================================================
+       RIGHT DETAIL PANEL (SIDE DRAWER)
+       ========================================================================== */
+    .detail-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      position: sticky;
+      top: 90px;
+      height: fit-content;
+      max-height: calc(100vh - 110px);
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .panel-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .panel-meta-text {
+      font-size: 0.825rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .panel-poster-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 220px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background-color: var(--bg-body);
+      position: relative;
+    }
+
+    .panel-poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .panel-tags-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .panel-description {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .panel-actions-row {
+      display: flex;
+      gap: 0.6rem;
+      width: 100%;
+    }
+
+    .btn-toggle-watched {
+      flex: 1;
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: var(--marvel-red);
+      color: #ffffff;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-toggle-watched:hover {
+      background-color: var(--marvel-red-hover);
+    }
+
+    .btn-toggle-watched.is-watched {
+      background-color: #2ecc71;
+    }
+
+    .btn-toggle-watched.is-watched:hover {
+      background-color: #27ae60;
+    }
+
+    .btn-panel-google {
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.875rem;
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-panel-google:hover {
+      border-color: var(--marvel-red);
+      color: var(--marvel-red);
+    }
+
+    .fallback-panel-poster {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #e62429 0%, #11131c 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    /* Mobile drawer overlay mode */
+    @media (max-width: 950px) {
+      .detail-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        top: auto;
+        z-index: 200;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
+        box-shadow: var(--shadow-md);
+        max-height: 80vh;
+        display: none;
+      }
+      .detail-panel.open-mobile {
+        display: flex;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       HEADER
+       ========================================================================== -->
+  <header class="header">
+    <div class="header-container">
+      <div class="brand-group">
+        <img src="images.jpg" alt="Avengers Logo" class="header-logo-img">
+        <span class="brand-logo">MARVEL</span>
+        <span class="brand-title">Tracker</span>
+      </div>
+
+      <div class="header-progress-group">
+        <span id="progressText" class="progress-text">0% Completed (0/131)</span>
+        <div class="progress-bar-track">
+          <div id="progressBarFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       TOOLBAR (SEARCH & FILTERS)
+       ========================================================================== -->
+  <div class="toolbar">
+    <div class="search-wrapper">
+      <svg class="search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search title, Spider-Man, X-Men, year...">
+    </div>
+
+    <select id="filterUniverse" class="filter-select"><option value="all">All Universes</option></select>
+    <select id="filterPhase" class="filter-select"><option value="all">All Phases</option></select>
+    <select id="filterType" class="filter-select"><option value="all">All Types</option></select>
+    <select id="filterStatus" class="filter-select">
+      <option value="all">All Status</option>
+      <option value="watched">Watched</option>
+      <option value="unwatched">Unwatched</option>
+    </select>
+    <select id="sortSelect" class="filter-select">
+      <option value="mcuOrder">Order #</option>
+      <option value="oldest">Oldest</option>
+      <option value="newest">Newest</option>
+      <option value="az">A – Z</option>
+    </select>
+  </div>
+
+  <!-- ==========================================================================
+       MAIN DUAL PANE APP LAYOUT
+       ========================================================================== -->
+  <main class="app-layout">
+    
+    <!-- LEFT PANE: DATA TABLE -->
+    <div class="table-card">
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="check-cell" title="Mark as Watched">✓</th>
+              <th style="width: 50px;">#</th>
+              <th>Description / Title</th>
+              <th>Year</th>
+              <th>Universe / Continuity</th>
+              <th>Type</th>
+              <th style="text-align: center; width: 90px;">Search</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Rows rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: DETAIL PANEL (SIDE DRAWER) -->
+    <div id="detailPanel" class="detail-panel">
+      <!-- Rendered dynamically -->
+    </div>
+
+  </main>
+
+  <!-- ==========================================================================
+       JAVASCRIPT LOGIC & COMPLETE DATASET (FULL 131 TITLES)
+       ========================================================================== -->
+  <script>
+    /* 1. COMPLETE MARVEL DATASET (131 TITLES) */
+    const MCU_DATA = [
+      { id: "howard-the-duck-1986", mcuOrder: 1, title: "Howard the Duck", year: 1986, releaseDate: "1986-08-01", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Howard the Duck", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "A sarcastic humanoid duck is pulled from his home planet to Earth, where he must stop an invading alien overlord.", continuity: "Marvel Legacy" },
+      { id: "the-punisher-1989", mcuOrder: 2, title: "The Punisher", year: 1989, releaseDate: "1989-10-05", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Punisher", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle, an ex-policeman whose family was murdered by the mob, wages a one-man war against organized crime.", continuity: "Marvel Legacy" },
+      { id: "blade-1998", mcuOrder: 3, title: "Blade", year: 1998, releaseDate: "1998-08-21", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Blade", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/qNmN2yNq1kQzFwKkF.jpg", description: "A half-vampire warrior becomes the protector of humanity against bloodthirsty vampires.", continuity: "Marvel Legacy" },
+      { id: "x-men-2000", mcuOrder: 4, title: "X-Men", year: 2000, releaseDate: "2000-07-14", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Wolverine and Rogue join Professor Charles Xavier's team of superhero X-Men.", continuity: "Fox X-Men Universe" },
+      { id: "blade-2-2002", mcuOrder: 5, title: "Blade II", year: 2002, releaseDate: "2002-03-22", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Blade", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/qNmN2yNq1kQzFwKkF.jpg", description: "Blade forms an alliance with vampire elites to combat a mutated strain of vampires.", continuity: "Marvel Legacy" },
+      { id: "spider-man-2002", mcuOrder: 6, title: "Spider-Man", year: 2002, releaseDate: "2002-05-03", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/rWZ9myP5s8Z4pZ26ZzQyV2QW3X5.jpg", description: "Peter Parker gains spider superpowers and faces the Green Goblin.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "daredevil-2003", mcuOrder: 7, title: "Daredevil", year: 2003, releaseDate: "2003-02-14", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Daredevil", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "A blind lawyer whose remaining senses are enhanced fights crime as Daredevil.", continuity: "Marvel Legacy" },
+      { id: "x2-x-men-united-2003", mcuOrder: 8, title: "X2: X-Men United", year: 2003, releaseDate: "2003-05-02", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "The X-Men team up with Magneto to stop an anti-mutant military colonel.", continuity: "Fox X-Men Universe" },
+      { id: "hulk-2003", mcuOrder: 9, title: "Hulk", year: 2003, releaseDate: "2003-06-20", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Incredible Hulk", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1hRoyzDtpgMUvVCH21o2VDFzbSp.jpg", description: "Bruce Banner transforms into a giant rage monster whenever enraged.", continuity: "Marvel Legacy" },
+      { id: "the-punisher-2004", mcuOrder: 10, title: "The Punisher", year: 2004, releaseDate: "2004-04-16", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Punisher", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle turns vigilante after his family is murdered by the mob.", continuity: "Marvel Legacy" },
+      { id: "spider-man-2-2004", mcuOrder: 11, title: "Spider-Man 2", year: 2004, releaseDate: "2004-06-30", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/oilzR442f2F4T0jL72iW7m251hF.jpg", description: "Peter Parker battles Doctor Octopus while managing his personal life.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "blade-trinity-2004", mcuOrder: 12, title: "Blade: Trinity", year: 2004, releaseDate: "2004-12-08", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Blade", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/qNmN2yNq1kQzFwKkF.jpg", description: "Blade teams up with the Nightstalkers to take down Dracula.", continuity: "Marvel Legacy" },
+      { id: "elektra-2005", mcuOrder: 13, title: "Elektra", year: 2005, releaseDate: "2005-01-14", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Daredevil", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Resurrected warrior Elektra becomes an assassin for hire.", continuity: "Marvel Legacy" },
+      { id: "fantastic-four-2005", mcuOrder: 14, title: "Fantastic Four", year: 2005, releaseDate: "2005-07-08", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Fantastic Four", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Four astronauts gain superpowers after cosmic radiation exposure and stop Dr. Doom.", continuity: "Marvel Legacy" },
+      { id: "x-men-last-stand-2006", mcuOrder: 15, title: "X-Men: The Last Stand", year: 2006, releaseDate: "2006-05-26", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "A cure for mutancy arises while Jean Grey resurrects as the Dark Phoenix.", continuity: "Fox X-Men Universe" },
+      { id: "ghost-rider-2007", mcuOrder: 16, title: "Ghost Rider", year: 2007, releaseDate: "2007-02-16", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Ghost Rider", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Johnny Blaze sells his soul and becomes the flame-skulled Ghost Rider.", continuity: "Marvel Legacy" },
+      { id: "spider-man-3-2007", mcuOrder: 17, title: "Spider-Man 3", year: 2007, releaseDate: "2007-05-04", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/e59j3P9N1Zc05M1D09d5y48k13l.jpg", description: "Peter Parker bonds with an alien symbiote while battling Sandman and Venom.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "fantastic-four-silver-surfer-2007", mcuOrder: 18, title: "Fantastic Four: Rise of the Silver Surfer", year: 2007, releaseDate: "2007-06-15", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Fantastic Four", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "The Fantastic Four confront the mysterious Silver Surfer.", continuity: "Marvel Legacy" },
+      { id: "punisher-war-zone-2008", mcuOrder: 19, title: "Punisher: War Zone", year: 2008, releaseDate: "2008-12-05", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Punisher", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle battles mob boss Jigsaw in NYC.", continuity: "Marvel Legacy" },
+
+      // MCU PHASE 1 (2008 - 2012)
+      { id: "iron-man", mcuOrder: 20, title: "Iron Man", year: 2008, releaseDate: "2008-05-02", phase: "Phase 1", saga: "Infinity Saga", franchise: "Iron Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Tony Stark creates a high-tech armored suit to fight evil.", continuity: "MCU Core" },
+      { id: "the-incredible-hulk", mcuOrder: 21, title: "The Incredible Hulk", year: 2008, releaseDate: "2008-06-13", phase: "Phase 1", saga: "Infinity Saga", franchise: "Incredible Hulk", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1hRoyzDtpgMUvVCH21o2VDFzbSp.jpg", description: "Bruce Banner seeks a cure for his gamma monster transformation.", continuity: "MCU Core" },
+      { id: "x-men-origins-wolverine-2009", mcuOrder: 22, title: "X-Men Origins: Wolverine", year: 2009, releaseDate: "2009-05-01", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "Wolverine", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fTSF2u2L788Ld85t211eB3p3F31.jpg", description: "Origin story of Wolverine and Weapon X.", continuity: "Fox X-Men Universe" },
+      { id: "iron-man-2", mcuOrder: 23, title: "Iron Man 2", year: 2010, releaseDate: "2010-05-07", phase: "Phase 1", saga: "Infinity Saga", franchise: "Iron Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/6ss56u7y0o1Gfa5pY51bYx98r0u.jpg", description: "Tony Stark faces health issues and Whiplash.", continuity: "MCU Core" },
+      { id: "oneshot-thor-hammer", mcuOrder: 24, title: "Marvel One-Shot: A Funny Thing Happened on the Way to Thor's Hammer", year: 2011, releaseDate: "2011-10-25", phase: "Phase 1", saga: "Infinity Saga", franchise: "Thor", type: "One-Shot", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Phil Coulson handles a gas station robbery.", continuity: "MCU Core" },
+      { id: "thor", mcuOrder: 25, title: "Thor", year: 2011, releaseDate: "2011-05-06", phase: "Phase 1", saga: "Infinity Saga", franchise: "Thor", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Thor is banished from Asgard to Earth.", continuity: "MCU Core" },
+      { id: "x-men-first-class-2011", mcuOrder: 26, title: "X-Men: First Class", year: 2011, releaseDate: "2011-06-03", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Xavier and Magneto form the original X-Men in the 1960s.", continuity: "Fox X-Men Universe" },
+      { id: "captain-america-first-avenger", mcuOrder: 27, title: "Captain America: The First Avenger", year: 2011, releaseDate: "2011-07-22", phase: "Phase 1", saga: "Infinity Saga", franchise: "Captain America", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Steve Rogers becomes Captain America during WWII.", continuity: "MCU Core" },
+      { id: "oneshot-the-consultant", mcuOrder: 28, title: "Marvel One-Shot: The Consultant", year: 2011, releaseDate: "2011-09-13", phase: "Phase 1", saga: "Infinity Saga", franchise: "Avengers", type: "One-Shot", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Coulson and Sitwell sabotage a World Security Council request.", continuity: "MCU Core" },
+      { id: "ghost-rider-spirit-of-vengeance-2011", mcuOrder: 29, title: "Ghost Rider: Spirit of Vengeance", year: 2011, releaseDate: "2011-12-11", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Ghost Rider", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Johnny Blaze stops the devil in Eastern Europe.", continuity: "Marvel Legacy" },
+      { id: "the-avengers", mcuOrder: 30, title: "The Avengers", year: 2012, releaseDate: "2012-05-04", phase: "Phase 1", saga: "Infinity Saga", franchise: "Avengers", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Earth's mightiest heroes unite to stop Loki.", continuity: "MCU Core" },
+      { id: "the-amazing-spider-man-2012", mcuOrder: 31, title: "The Amazing Spider-Man", year: 2012, releaseDate: "2012-07-03", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/jIfc3J45qJ4oT1VfLw21F21C941.jpg", description: "Peter Parker battles the Lizard in NYC.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "oneshot-item-47", mcuOrder: 32, title: "Marvel One-Shot: Item 47", year: 2012, releaseDate: "2012-09-25", phase: "Phase 2", saga: "Infinity Saga", franchise: "Avengers", type: "One-Shot", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Couple finds discarded Chitauri alien weapon.", continuity: "MCU Core" },
+
+      // MCU PHASE 2 (33 - 46)
+      { id: "iron-man-3", mcuOrder: 33, title: "Iron Man 3", year: 2013, releaseDate: "2013-05-03", phase: "Phase 2", saga: "Infinity Saga", franchise: "Iron Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/qhPtAc1VfgVJFi2PJz1v2QqM.jpg", description: "Tony Stark faces the Mandarin.", continuity: "MCU Core" },
+      { id: "oneshot-agent-carter", mcuOrder: 34, title: "Marvel One-Shot: Agent Carter", year: 2013, releaseDate: "2013-09-03", phase: "Phase 2", saga: "Infinity Saga", franchise: "Captain America", type: "One-Shot", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Peggy Carter on a solo WWII mission.", continuity: "MCU Core" },
+      { id: "the-wolverine-2013", mcuOrder: 35, title: "The Wolverine", year: 2013, releaseDate: "2013-07-26", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "Wolverine", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fTSF2u2L788Ld85t211eB3p3F31.jpg", description: "Wolverine travels to Japan.", continuity: "Fox X-Men Universe" },
+      { id: "agents-of-shield-s1", mcuOrder: 36, title: "Agents of S.H.I.E.L.D. — Season 1", year: 2013, releaseDate: "2013-09-24", phase: "Phase 2", saga: "Infinity Saga", franchise: "Agents of S.H.I.E.L.D.", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Phil Coulson leads S.H.I.E.L.D. agent team.", continuity: "MCU / Television & Related" },
+      { id: "thor-the-dark-world", mcuOrder: 37, title: "Thor: The Dark World", year: 2013, releaseDate: "2013-11-08", phase: "Phase 2", saga: "Infinity Saga", franchise: "Thor", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Thor teams up with Loki to defeat Dark Elves.", continuity: "MCU Core" },
+      { id: "captain-america-winter-soldier", mcuOrder: 38, title: "Captain America: The Winter Soldier", year: 2014, releaseDate: "2014-04-04", phase: "Phase 2", saga: "Infinity Saga", franchise: "Captain America", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Steve Rogers uncovers S.H.I.E.L.D. conspiracy.", continuity: "MCU Core" },
+      { id: "the-amazing-spider-man-2-2014", mcuOrder: 39, title: "The Amazing Spider-Man 2", year: 2014, releaseDate: "2014-05-02", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/jIfc3J45qJ4oT1VfLw21F21C941.jpg", description: "Spider-Man battles Electro and Green Goblin.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "x-men-days-of-future-past-2014", mcuOrder: 40, title: "X-Men: Days of Future Past", year: 2014, releaseDate: "2014-05-23", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Wolverine sent back to 1973 to alter history.", continuity: "Fox X-Men Universe" },
+      { id: "guardians-of-the-galaxy", mcuOrder: 41, title: "Guardians of the Galaxy", year: 2014, releaseDate: "2014-08-01", phase: "Phase 2", saga: "Infinity Saga", franchise: "Guardians of the Galaxy", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Space misfits team up to save the cosmos.", continuity: "MCU Core" },
+      { id: "gotg-telltale-material", mcuOrder: 42, title: "Guardians of the Galaxy — Telltale/related material", year: 2014, releaseDate: "2014-08-01", phase: "Phase 2", saga: "Infinity Saga", franchise: "Guardians of the Galaxy", type: "Special Presentation", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Guardians narrative game experiences.", continuity: "MCU / Television & Related" },
+      { id: "agents-of-shield-s2", mcuOrder: 43, title: "Agents of S.H.I.E.L.D. — Season 2", year: 2014, releaseDate: "2014-09-23", phase: "Phase 2", saga: "Infinity Saga", franchise: "Agents of S.H.I.E.L.D.", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "S.H.I.E.L.D. rebuilds and discovers Inhumans.", continuity: "MCU / Television & Related" },
+      { id: "avengers-age-of-ultron", mcuOrder: 44, title: "Avengers: Age of Ultron", year: 2015, releaseDate: "2015-05-01", phase: "Phase 2", saga: "Infinity Saga", franchise: "Avengers", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Avengers battle rogue AI Ultron.", continuity: "MCU Core" },
+      { id: "ant-man", mcuOrder: 45, title: "Ant-Man", year: 2015, releaseDate: "2015-07-17", phase: "Phase 2", saga: "Infinity Saga", franchise: "Ant-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Scott Lang gains shrinking suit.", continuity: "MCU Core" },
+      { id: "fantastic-four-2015", mcuOrder: 46, title: "Fantastic Four (Fant4stic)", year: 2015, releaseDate: "2015-08-07", phase: "Legacy / Pre-MCU", saga: "Legacy", franchise: "Fantastic Four", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Four outsiders gain cosmic powers.", continuity: "Marvel Legacy" },
+
+      // MCU PHASE 3 (47 - 80)
+      { id: "daredevil-s1", mcuOrder: 47, title: "Daredevil — Season 1", year: 2015, releaseDate: "2015-04-10", phase: "Phase 3", saga: "Infinity Saga", franchise: "Daredevil", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Matt Murdock fights crime in Hell's Kitchen.", continuity: "MCU / Television & Related" },
+      { id: "jessica-jones-s1", mcuOrder: 48, title: "Jessica Jones — Season 1", year: 2015, releaseDate: "2015-11-20", phase: "Phase 3", saga: "Infinity Saga", franchise: "Jessica Jones", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Jessica Jones works as private investigator.", continuity: "MCU / Television & Related" },
+      { id: "deadpool-2016", mcuOrder: 49, title: "Deadpool", year: 2016, releaseDate: "2016-02-12", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "Deadpool", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Wade Wilson gains accelerated healing.", continuity: "Fox X-Men Universe" },
+      { id: "captain-america-civil-war", mcuOrder: 50, title: "Captain America: Civil War", year: 2016, releaseDate: "2016-05-06", phase: "Phase 3", saga: "Infinity Saga", franchise: "Captain America", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Avengers split between Cap and Iron Man.", continuity: "MCU Core" },
+      { id: "x-men-apocalypse-2016", mcuOrder: 51, title: "X-Men: Apocalypse", year: 2016, releaseDate: "2016-05-27", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "X-Men battle ancient mutant Apocalypse.", continuity: "Fox X-Men Universe" },
+      { id: "daredevil-s2", mcuOrder: 52, title: "Daredevil — Season 2", year: 2016, releaseDate: "2016-03-18", phase: "Phase 3", saga: "Infinity Saga", franchise: "Daredevil", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Matt Murdock encounters Frank Castle.", continuity: "MCU / Television & Related" },
+      { id: "luke-cage-s1", mcuOrder: 53, title: "Luke Cage — Season 1", year: 2016, releaseDate: "2016-09-30", phase: "Phase 3", saga: "Infinity Saga", franchise: "Luke Cage", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Luke Cage protects Harlem.", continuity: "MCU / Television & Related" },
+      { id: "doctor-strange", mcuOrder: 54, title: "Doctor Strange", year: 2016, releaseDate: "2016-11-04", phase: "Phase 3", saga: "Infinity Saga", franchise: "Doctor Strange", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Stephen Strange learns mystic arts.", continuity: "MCU Core" },
+      { id: "logan-2017", mcuOrder: 55, title: "Logan", year: 2017, releaseDate: "2017-03-03", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "Wolverine", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fTSF2u2L788Ld85t211eB3p3F31.jpg", description: "Aging Logan protects young Laura.", continuity: "Fox X-Men Universe" },
+      { id: "iron-fist-s1", mcuOrder: 56, title: "Iron Fist — Season 1", year: 2017, releaseDate: "2017-03-17", phase: "Phase 3", saga: "Infinity Saga", franchise: "Iron Fist", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Danny Rand reclaims Rand Enterprises.", continuity: "MCU / Television & Related" },
+      { id: "guardians-of-the-galaxy-vol-2", mcuOrder: 57, title: "Guardians of the Galaxy Vol. 2", year: 2017, releaseDate: "2017-05-05", phase: "Phase 3", saga: "Infinity Saga", franchise: "Guardians of the Galaxy", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Guardians discover Peter Quill's father Ego.", continuity: "MCU Core" },
+      { id: "spider-man-homecoming", mcuOrder: 58, title: "Spider-Man: Homecoming", year: 2017, releaseDate: "2017-07-07", phase: "Phase 3", saga: "Infinity Saga", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/rWZ9myP5s8Z4pZ26ZzQyV2QW3X5.jpg", description: "Peter Parker battles Vulture.", continuity: "MCU Core" },
+      { id: "the-defenders", mcuOrder: 59, title: "The Defenders", year: 2017, releaseDate: "2017-08-18", phase: "Phase 3", saga: "Infinity Saga", franchise: "Defenders", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Daredevil, Jessica, Luke, and Iron Fist unite.", continuity: "MCU / Television & Related" },
+      { id: "inhumans", mcuOrder: 60, title: "Inhumans", year: 2017, releaseDate: "2017-09-29", phase: "Phase 3", saga: "Infinity Saga", franchise: "Inhumans", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Inhuman Royal Family escapes to Hawaii.", continuity: "MCU / Television & Related" },
+      { id: "the-punisher-s1", mcuOrder: 61, title: "The Punisher — Season 1", year: 2017, releaseDate: "2017-11-17", phase: "Phase 3", saga: "Infinity Saga", franchise: "Punisher", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle uncovers conspiracy.", continuity: "MCU / Television & Related" },
+      { id: "runaways-s1", mcuOrder: 62, title: "Runaways — Season 1", year: 2017, releaseDate: "2017-11-21", phase: "Phase 3", saga: "Infinity Saga", franchise: "Runaways", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Teenagers discover parents belong to Pride.", continuity: "MCU / Television & Related" },
+      { id: "black-panther", mcuOrder: 63, title: "Black Panther", year: 2018, releaseDate: "2018-02-16", phase: "Phase 3", saga: "Infinity Saga", franchise: "Black Panther", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg", description: "T'Challa defends Wakanda from Killmonger.", continuity: "MCU Core" },
+      { id: "jessica-jones-s2", mcuOrder: 64, title: "Jessica Jones — Season 2", year: 2018, releaseDate: "2018-03-08", phase: "Phase 3", saga: "Infinity Saga", franchise: "Jessica Jones", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Jessica Jones investigates her past.", continuity: "MCU / Television & Related" },
+      { id: "avengers-infinity-war", mcuOrder: 65, title: "Avengers: Infinity War", year: 2018, releaseDate: "2018-04-27", phase: "Phase 3", saga: "Infinity Saga", franchise: "Avengers", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Avengers attempt to stop Thanos.", continuity: "MCU Core" },
+      { id: "deadpool-2-2018", mcuOrder: 66, title: "Deadpool 2", year: 2018, releaseDate: "2018-05-18", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "Deadpool", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Deadpool forms X-Force.", continuity: "Fox X-Men Universe" },
+      { id: "cloak-and-dagger-s1", mcuOrder: 67, title: "Cloak & Dagger — Season 1", year: 2018, releaseDate: "2018-06-07", phase: "Phase 3", saga: "Infinity Saga", franchise: "Cloak & Dagger", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Teenagers gain complementary powers.", continuity: "MCU / Television & Related" },
+      { id: "luke-cage-s2", mcuOrder: 68, title: "Luke Cage — Season 2", year: 2018, releaseDate: "2018-06-22", phase: "Phase 3", saga: "Infinity Saga", franchise: "Luke Cage", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Luke Cage battles Bushmaster.", continuity: "MCU / Television & Related" },
+      { id: "ant-man-and-the-wasp", mcuOrder: 69, title: "Ant-Man and the Wasp", year: 2018, releaseDate: "2018-07-06", phase: "Phase 3", saga: "Infinity Saga", franchise: "Ant-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Scott and Hope enter Quantum Realm.", continuity: "MCU Core" },
+      { id: "iron-fist-s2", mcuOrder: 70, title: "Iron Fist — Season 2", year: 2018, releaseDate: "2018-09-07", phase: "Phase 3", saga: "Infinity Saga", franchise: "Iron Fist", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Danny Rand defends NYC.", continuity: "MCU / Television & Related" },
+      { id: "venom-2018", mcuOrder: 71, title: "Venom", year: 2018, releaseDate: "2018-10-05", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Venom", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Eddie Brock bonds with alien symbiote.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "daredevil-s3", mcuOrder: 72, title: "Daredevil — Season 3", year: 2018, releaseDate: "2018-10-19", phase: "Phase 3", saga: "Infinity Saga", franchise: "Daredevil", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Matt Murdock reemerges to face Wilson Fisk.", continuity: "MCU / Television & Related" },
+      { id: "spider-man-into-the-spider-verse-2018", mcuOrder: 73, title: "Spider-Man: Into the Spider-Verse", year: 2018, releaseDate: "2018-12-14", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/ii2n2J1sZ38d8w0n3l3k6e6n5.jpg", description: "Miles Morales becomes Spider-Man.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "the-punisher-s2", mcuOrder: 74, title: "The Punisher — Season 2", year: 2019, releaseDate: "2019-01-18", phase: "Phase 3", saga: "Infinity Saga", franchise: "Punisher", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle protects young girl.", continuity: "MCU / Television & Related" },
+      { id: "captain-marvel", mcuOrder: 75, title: "Captain Marvel", year: 2019, releaseDate: "2019-03-08", phase: "Phase 3", saga: "Infinity Saga", franchise: "Captain Marvel", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Carol Danvers becomes Captain Marvel.", continuity: "MCU Core" },
+      { id: "avengers-endgame", mcuOrder: 76, title: "Avengers: Endgame", year: 2019, releaseDate: "2019-04-26", phase: "Phase 3", saga: "Infinity Saga", franchise: "Avengers", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/or06va3DFi2yL50k3j8.jpg", description: "Avengers execute time heist to undo Thanos' snap.", continuity: "MCU Core" },
+      { id: "dark-phoenix-2019", mcuOrder: 77, title: "Dark Phoenix", year: 2019, releaseDate: "2019-06-07", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Jean Grey corrupts into Dark Phoenix.", continuity: "Fox X-Men Universe" },
+      { id: "jessica-jones-s3", mcuOrder: 78, title: "Jessica Jones — Season 3", year: 2019, releaseDate: "2019-06-14", phase: "Phase 3", saga: "Infinity Saga", franchise: "Jessica Jones", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Jessica teams with Trish.", continuity: "MCU / Television & Related" },
+      { id: "spider-man-far-from-home", mcuOrder: 79, title: "Spider-Man: Far From Home", year: 2019, releaseDate: "2019-07-02", phase: "Phase 3", saga: "Infinity Saga", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/rWZ9myP5s8Z4pZ26ZzQyV2QW3X5.jpg", description: "Peter Parker fights Mysterio in Europe.", continuity: "MCU Core" },
+      { id: "the-new-mutants-2020", mcuOrder: 80, title: "The New Mutants", year: 2020, releaseDate: "2020-08-28", phase: "Legacy / Pre-MCU", saga: "X-Men Saga", franchise: "X-Men", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Five young mutants fight to escape facility.", continuity: "Fox X-Men Universe" },
+
+      // MCU PHASE 4 (81 - 100)
+      { id: "wandavision", mcuOrder: 81, title: "WandaVision", year: 2021, releaseDate: "2021-01-15", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Wanda", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Wanda creates suburban Hex reality.", continuity: "MCU Core" },
+      { id: "the-falcon-and-the-winter-soldier", mcuOrder: 82, title: "The Falcon and the Winter Soldier", year: 2021, releaseDate: "2021-03-19", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Captain America", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Sam Wilson takes Cap shield.", continuity: "MCU Core" },
+      { id: "loki-s1", mcuOrder: 83, title: "Loki — Season 1", year: 2021, releaseDate: "2021-06-09", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Loki", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Loki captured by Time Variance Authority.", continuity: "MCU Core" },
+      { id: "black-widow", mcuOrder: 84, title: "Black Widow", year: 2021, releaseDate: "2021-07-09", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Black Widow", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Natasha confronts Red Room past.", continuity: "MCU Core" },
+      { id: "what-if-s1", mcuOrder: 85, title: "What If...? — Season 1", year: 2021, releaseDate: "2021-08-11", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Multiverse", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Alternate MCU multiversal timelines.", continuity: "MCU Core" },
+      { id: "shang-chi", mcuOrder: 86, title: "Shang-Chi and the Legend of the Ten Rings", year: 2021, releaseDate: "2021-09-03", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Shang-Chi", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Shang-Chi confronts Ten Rings organization.", continuity: "MCU Core" },
+      { id: "venom-let-there-be-carnage-2021", mcuOrder: 87, title: "Venom: Let There Be Carnage", year: 2021, releaseDate: "2021-10-01", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Venom", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Venom battles serial killer Cletus Kasady / Carnage.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "eternals", mcuOrder: 88, title: "Eternals", year: 2021, releaseDate: "2021-11-05", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Eternals", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Immortal beings protect Earth from Deviants.", continuity: "MCU Core" },
+      { id: "hawkeye", mcuOrder: 89, title: "Hawkeye", year: 2021, releaseDate: "2021-11-24", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Hawkeye", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Clint Barton teams with Kate Bishop in NYC.", continuity: "MCU Core" },
+      { id: "spider-man-no-way-home", mcuOrder: 90, title: "Spider-Man: No Way Home", year: 2021, releaseDate: "2021-12-17", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg", description: "Multiverse opens bringing Tobey & Andrew Spider-Men.", continuity: "MCU Core" },
+      { id: "morbius-2022", mcuOrder: 91, title: "Morbius", year: 2022, releaseDate: "2022-04-01", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Morbius", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Biochemist Michael Morbius becomes living vampire.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "moon-knight", mcuOrder: 92, title: "Moon Knight", year: 2022, releaseDate: "2022-03-30", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Moon Knight", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Steven Grant granted powers of Khonshu.", continuity: "MCU Core" },
+      { id: "doctor-strange-multiverse-of-madness", mcuOrder: 93, title: "Doctor Strange in the Multiverse of Madness", year: 2022, releaseDate: "2022-05-06", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Doctor Strange", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Doctor Strange travels multiverses with America Chavez.", continuity: "MCU Core" },
+      { id: "ms-marvel", mcuOrder: 94, title: "Ms. Marvel", year: 2022, releaseDate: "2022-06-08", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Ms. Marvel", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Kamala Khan gains cosmic powers.", continuity: "MCU Core" },
+      { id: "thor-love-and-thunder", mcuOrder: 95, title: "Thor: Love and Thunder", year: 2022, releaseDate: "2022-07-08", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Thor", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Thor and Jane Foster fight Gorr God Butcher.", continuity: "MCU Core" },
+      { id: "i-am-groot-s1", mcuOrder: 96, title: "I Am Groot — Season 1", year: 2022, releaseDate: "2022-08-10", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Guardians of the Galaxy", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Baby Groot animated shorts.", continuity: "MCU Core" },
+      { id: "she-hulk", mcuOrder: 97, title: "She-Hulk: Attorney at Law", year: 2022, releaseDate: "2022-08-18", phase: "Phase 4", saga: "Multiverse Saga", franchise: "She-Hulk", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/1hRoyzDtpgMUvVCH21o2VDFzbSp.jpg", description: "Jennifer Walters becomes She-Hulk attorney.", continuity: "MCU Core" },
+      { id: "werewolf-by-night", mcuOrder: 98, title: "Werewolf by Night", year: 2022, releaseDate: "2022-10-07", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Werewolf by Night", type: "Special Presentation", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Monster hunters compete for Bloodstone.", continuity: "MCU Core" },
+      { id: "black-panther-wakanda-forever", mcuOrder: 99, title: "Black Panther: Wakanda Forever", year: 2022, releaseDate: "2022-11-11", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Black Panther", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg", description: "Wakanda fights underwater king Namor.", continuity: "MCU Core" },
+      { id: "gotg-holiday-special", mcuOrder: 100, title: "The Guardians of the Galaxy Holiday Special", year: 2022, releaseDate: "2022-11-25", phase: "Phase 4", saga: "Multiverse Saga", franchise: "Guardians of the Galaxy", type: "Special Presentation", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Guardians seek Kevin Bacon on Earth.", continuity: "MCU Core" },
+
+      // MCU PHASE 5 (101 - 123)
+      { id: "ant-man-quantumania", mcuOrder: 101, title: "Ant-Man and the Wasp: Quantumania", year: 2023, releaseDate: "2023-02-17", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Ant-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Ant-Man confronts Kang in Quantum Realm.", continuity: "MCU Core" },
+      { id: "gotg-vol-3", mcuOrder: 102, title: "Guardians of the Galaxy Vol. 3", year: 2023, releaseDate: "2023-05-05", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Guardians of the Galaxy", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Guardians defend Rocket Raccoon.", continuity: "MCU Core" },
+      { id: "spider-man-across-the-spider-verse-2023", mcuOrder: 103, title: "Spider-Man: Across the Spider-Verse", year: 2023, releaseDate: "2023-06-02", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/8Vt6mF9ugJ112521m8e4hJ.jpg", description: "Miles Morales travels across Spider-Society dimensions.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "secret-invasion", mcuOrder: 104, title: "Secret Invasion", year: 2023, releaseDate: "2023-06-21", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Secret Invasion", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Nick Fury uncovers Skrull invasion.", continuity: "MCU Core" },
+      { id: "i-am-groot-s2", mcuOrder: 105, title: "I Am Groot — Season 2", year: 2023, releaseDate: "2023-09-06", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Guardians of the Galaxy", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/r7D1.jpg", description: "Baby Groot galactic shorts.", continuity: "MCU Core" },
+      { id: "loki-s2", mcuOrder: 106, title: "Loki — Season 2", year: 2023, releaseDate: "2023-10-05", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Loki", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/prLXV9yQ6wSgA7j3mKz8d8Zg.jpg", description: "Loki saves multiversal timeline.", continuity: "MCU Core" },
+      { id: "the-marvels", mcuOrder: 107, title: "The Marvels", year: 2023, releaseDate: "2023-11-10", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Captain Marvel", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Captain Marvel, Kamala, and Monica entangle powers.", continuity: "MCU Core" },
+      { id: "what-if-s2", mcuOrder: 108, title: "What If...? — Season 2", year: 2023, releaseDate: "2023-12-22", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Multiverse", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Fresh What If multiversal tales.", continuity: "MCU Core" },
+      { id: "echo", mcuOrder: 109, title: "Echo", year: 2024, releaseDate: "2024-01-09", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Echo", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Maya Lopez faces Kingpin.", continuity: "MCU Core" },
+      { id: "madame-web-2024", mcuOrder: 110, title: "Madame Web", year: 2024, releaseDate: "2024-02-14", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Cassandra Webb develops clairvoyance.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "x-men-97-s1", mcuOrder: 111, title: "X-Men '97 — Season 1", year: 2024, releaseDate: "2024-03-20", phase: "Phase 5", saga: "Multiverse Saga", franchise: "X-Men", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/f489f6T4eRzQe347h0cZk1kO5n4.jpg", description: "Classic 90s X-Men mutant series.", continuity: "MCU / Television & Related" },
+      { id: "deadpool-and-wolverine", mcuOrder: 112, title: "Deadpool & Wolverine", year: 2024, releaseDate: "2024-07-26", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Deadpool", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Deadpool and Wolverine team up under TVA.", continuity: "MCU Core" },
+      { id: "agatha-all-along", mcuOrder: 113, title: "Agatha All Along", year: 2024, releaseDate: "2024-09-18", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Agatha", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Agatha Harkness walks Witches' Road.", continuity: "MCU Core" },
+      { id: "venom-the-last-dance-2024", mcuOrder: 114, title: "Venom: The Last Dance", year: 2024, releaseDate: "2024-10-25", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Venom", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Eddie Brock and Venom conclusion.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "kraven-the-hunter-2024", mcuOrder: 115, title: "Kraven the Hunter", year: 2024, releaseDate: "2024-12-13", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Kraven", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/2b2hLgGk5q0d6n9f0.jpg", description: "Sergei Kravinoff becomes Kraven.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "what-if-s3", mcuOrder: 116, title: "What If...? — Season 3", year: 2024, releaseDate: "2024-12-22", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Multiverse", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "What If climax season.", continuity: "MCU Core" },
+      { id: "captain-america-brave-new-world", mcuOrder: 117, title: "Captain America: Brave New World", year: 2025, releaseDate: "2025-02-14", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Captain America", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Sam Wilson takes Cap shield.", continuity: "MCU Core" },
+      { id: "daredevil-born-again-s1", mcuOrder: 118, title: "Daredevil: Born Again — Season 1", year: 2025, releaseDate: "2025-03-04", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Daredevil", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Matt Murdock and Wilson Fisk clash.", continuity: "MCU Core" },
+      { id: "thunderbolts", mcuOrder: 119, title: "Thunderbolts*", year: 2025, releaseDate: "2025-05-02", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Thunderbolts", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/z6bepE0O01Jm2Y2Y2uK6M6YgG.jpg", description: "Anti-heroes assemble for covert missions.", continuity: "MCU Core" },
+      { id: "ironheart", mcuOrder: 120, title: "Ironheart", year: 2025, releaseDate: "2025-06-24", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Ironheart", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Riri Williams advances armor tech.", continuity: "MCU Core" },
+      { id: "fantastic-four-first-steps", mcuOrder: 121, title: "The Fantastic Four: First Steps", year: 2025, releaseDate: "2025-07-25", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Fantastic Four", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Fantastic Four fight Galactus.", continuity: "MCU Core" },
+      { id: "eyes-of-wakanda", mcuOrder: 122, title: "Eyes of Wakanda", year: 2025, releaseDate: "2025-08-06", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Black Panther", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg", description: "Wakandan warriors retrieve artifacts.", continuity: "MCU Core" },
+      { id: "marvel-zombies", mcuOrder: 123, title: "Marvel Zombies", year: 2025, releaseDate: "2025-10-24", phase: "Phase 5", saga: "Multiverse Saga", franchise: "Marvel Zombies", type: "Animation", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Heroes battle undead outbreak.", continuity: "MCU Core" },
+
+      // MCU PHASE 6 & FUTURE (124 - 131)
+      { id: "daredevil-born-again-s2", mcuOrder: 124, title: "Daredevil: Born Again — Season 2", year: 2026, releaseDate: "2026-03-15", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Daredevil", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/ddba.jpg", description: "Born Again season two.", continuity: "MCU Core" },
+      { id: "punisher-one-last-kill", mcuOrder: 125, title: "The Punisher: One Last Kill", year: 2026, releaseDate: "2026-05-12", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Punisher", type: "Special Presentation", status: "released", poster: "https://image.tmdb.org/t/p/w500/fSRUdbYJd25nQvjL4575H41bKk3.jpg", description: "Frank Castle special presentation.", continuity: "MCU Core" },
+      { id: "spider-man-brand-new-day", mcuOrder: 126, title: "Spider-Man: Brand New Day", year: 2026, releaseDate: "2026-07-31", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Spider-Man", type: "Movie", status: "released", poster: "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg", description: "Peter Parker starts college chapter in NYC.", continuity: "MCU Core" },
+      { id: "wonder-man-s1", mcuOrder: 127, title: "Wonder Man — Season 1", year: 2026, releaseDate: "2026-01-20", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Wonder Man", type: "Series", status: "released", poster: "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg", description: "Simon Williams gains powers in Hollywood.", continuity: "MCU Core" },
+      { id: "visionquest", mcuOrder: 128, title: "VisionQuest", year: 2026, releaseDate: "2026-10-14", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Vision", type: "Series", status: "upcoming", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "White Vision searches for lost memories.", continuity: "MCU Core" },
+      { id: "avengers-doomsday", mcuOrder: 129, title: "Avengers: Doomsday", year: 2026, releaseDate: "2026-12-18", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Avengers", type: "Movie", status: "upcoming", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKSpL8gKI9y9f6H8y6.jpg", description: "Earth's mightiest heroes clash against Victor Von Doom.", continuity: "MCU Core" },
+      { id: "spider-man-beyond-the-spider-verse", mcuOrder: 130, title: "Spider-Man: Beyond the Spider-Verse", year: 2027, releaseDate: "2027-04-16", phase: "Legacy / Pre-MCU", saga: "Spider-Verse / SSU", franchise: "Spider-Man", type: "Animation", status: "upcoming", poster: "https://image.tmdb.org/t/p/w500/8Vt6mF9ugJ112521m8e4hJ.jpg", description: "Conclusion of Miles Morales Spider-Verse trilogy.", continuity: "Spider-Man Legacy & Sony SSU" },
+      { id: "avengers-secret-wars", mcuOrder: 131, title: "Avengers: Secret Wars", year: 2027, releaseDate: "2027-12-17", phase: "Phase 6", saga: "Multiverse Saga", franchise: "Avengers", type: "Movie", status: "upcoming", poster: "https://image.tmdb.org/t/p/w500/or06va3DFi2yL50k3j8.jpg", description: "The ultimate climax of the Multiverse Saga.", continuity: "MCU Core" }
+    ];
+
+    /* 2. APP STATE */
+    const state = {
+      search: '',
+      universe: 'all',
+      phase: 'all',
+      type: 'all',
+      status: 'all',
+      sort: 'mcuOrder',
+      selectedId: MCU_DATA[0].id,
+      theme: 'dark',
+      watched: {}
+    };
+
+    /* 3. GENERATE DYNAMIC CIRCULAR FAVICON */
+    function generateCircularFavicon() {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = 'images.jpg';
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+
+        // Circular mask clip
+        ctx.beginPath();
+        ctx.arc(32, 32, 30, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+
+        // Dark background
+        ctx.fillStyle = '#0a0b0e';
+        ctx.fill();
+
+        // Draw image centered inside circle
+        const size = Math.min(img.width, img.height);
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, 64, 64);
+
+        // Red Marvel ring border
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#e62429';
+        ctx.beginPath();
+        ctx.arc(32, 32, 30, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Set dynamic circular favicon
+        let link = document.getElementById('appFavicon');
+        if (link) {
+          link.type = 'image/png';
+          link.href = canvas.toDataURL('image/png');
+        }
+      };
+    }
+
+    /* 4. LOCAL STORAGE HANDLERS */
+    function loadStorage() {
+      try {
+        const savedWatched = localStorage.getItem('mcuTrackerWatched');
+        if (savedWatched) state.watched = JSON.parse(savedWatched);
+      } catch(e) {}
+      
+      try {
+        const savedTheme = localStorage.getItem('mcuTrackerTheme');
+        if (savedTheme) state.theme = savedTheme;
+      } catch(e) {}
+    }
+
+    function saveWatchedStorage() {
+      try {
+        localStorage.setItem('mcuTrackerWatched', JSON.stringify(state.watched));
+      } catch(e) {}
+    }
+
+    /* 5. TOGGLE WATCHED STATUS */
+    function toggleWatched(id) {
+      if (state.watched[id]) {
+        delete state.watched[id];
+      } else {
+        state.watched[id] = true;
+      }
+      saveWatchedStorage();
+      renderApp();
+    }
+
+    /* 6. CONTINUITY INDICATOR DOT */
+    function getDotClass(continuity) {
+      if (continuity.includes('MCU Core')) return 'dot-mcu';
+      if (continuity.includes('Spider-Man')) return 'dot-spidey';
+      if (continuity.includes('X-Men')) return 'dot-xmen';
+      if (continuity.includes('Television')) return 'dot-tv';
+      return 'dot-legacy';
+    }
+
+    /* 7. FILTER & SORT ENGINE */
+    function getFilteredData() {
+      return MCU_DATA.filter(item => {
+        if (state.search.trim() !== '') {
+          const q = state.search.toLowerCase();
+          const matchTitle = item.title.toLowerCase().includes(q);
+          const matchYear = item.year.toString().includes(q);
+          const matchContinuity = item.continuity.toLowerCase().includes(q);
+          const matchFranchise = item.franchise.toLowerCase().includes(q);
+          if (!matchTitle && !matchYear && !matchContinuity && !matchFranchise) return false;
+        }
+
+        if (state.universe !== 'all' && item.continuity !== state.universe) return false;
+        if (state.phase !== 'all' && item.phase !== state.phase) return false;
+        if (state.type !== 'all' && item.type !== state.type) return false;
+
+        if (state.status === 'watched' && !state.watched[item.id]) return false;
+        if (state.status === 'unwatched' && state.watched[item.id]) return false;
+
+        return true;
+      }).sort((a, b) => {
+        if (state.sort === 'mcuOrder') return a.mcuOrder - b.mcuOrder;
+        if (state.sort === 'oldest') return new Date(a.releaseDate) - new Date(b.releaseDate);
+        if (state.sort === 'newest') return new Date(b.releaseDate) - new Date(a.releaseDate);
+        if (state.sort === 'az') return a.title.localeCompare(b.title);
+        return 0;
+      });
+    }
+
+    function openGoogleSearch(title, year) {
+      const query = encodeURIComponent(`${title} ${year}`);
+      window.open(`https://www.google.com/search?q=${query}`, '_blank');
+    }
+
+    /* 8. RENDER TABLE & PANEL */
+    function renderApp() {
+      const totalCount = MCU_DATA.length;
+      let watchedCount = 0;
+      MCU_DATA.forEach(item => { if (state.watched[item.id]) watchedCount++; });
+      const percent = ((watchedCount / totalCount) * 100).toFixed(0);
+
+      document.getElementById('progressText').textContent = `${percent}% Completed (${watchedCount}/${totalCount})`;
+      document.getElementById('progressBarFill').style.width = `${percent}%`;
+
+      const filtered = getFilteredData();
+      const tbody = document.getElementById('tableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">
+              No Marvel titles found. Try adjusting your search query or filters.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered.map(item => {
+          const isWatched = !!state.watched[item.id];
+          const isSelected = state.selectedId === item.id;
+          const dotClass = getDotClass(item.continuity);
+
+          return `
+            <tr class="table-row ${isSelected ? 'selected' : ''} ${isWatched ? 'watched' : ''}" onclick="selectRow('${item.id}')">
+              <td class="check-cell" onclick="event.stopPropagation(); toggleWatched('${item.id}')">
+                <div class="custom-checkbox ${isWatched ? 'checked' : ''}">
+                  ${isWatched ? '✓' : ''}
+                </div>
+              </td>
+              <td style="font-weight:700; color:var(--marvel-red);">#${item.mcuOrder}</td>
+              <td>
+                <div class="title-cell-group">
+                  <span class="cell-title">${escapeHTML(item.title)}</span>
+                  <span class="cell-subtitle">${escapeHTML(item.franchise)}</span>
+                </div>
+              </td>
+              <td><span class="badge-tag">${item.year}</span></td>
+              <td>
+                <span class="universe-dot ${dotClass}"></span>
+                <span style="font-weight:600;">${escapeHTML(item.continuity)}</span>
+              </td>
+              <td><span class="badge-tag">${escapeHTML(item.type)}</span></td>
+              <td style="text-align:center;" onclick="event.stopPropagation();">
+                <button class="btn-search-google" onclick="openGoogleSearch('${escapeHTML(item.title)}', '${item.year}')" title="Cari '${escapeHTML(item.title)} ${item.year}' di Google">
+                  🔍 Cari
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      renderDetailPanel();
+    }
+
+    function selectRow(id) {
+      state.selectedId = id;
+      renderApp();
+      const panel = document.getElementById('detailPanel');
+      panel.classList.add('open-mobile');
+    }
+
+    function renderDetailPanel() {
+      const item = MCU_DATA.find(i => i.id === state.selectedId) || MCU_DATA[0];
+      const isWatched = !!state.watched[item.id];
+      const panel = document.getElementById('detailPanel');
+
+      panel.innerHTML = `
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">${escapeHTML(item.title)}</div>
+            <div class="panel-meta-text">Released ${item.releaseDate} (${item.year})</div>
+          </div>
+          <button style="font-size:1.2rem; color:var(--text-dim);" onclick="closeMobilePanel()">✕</button>
+        </div>
+
+        <div class="panel-poster-container">
+          <img class="panel-poster-img" src="${escapeHTML(item.poster)}" alt="${escapeHTML(item.title)}" data-title="${escapeHTML(item.title)}" data-year="${item.year}" onerror="handlePanelPosterError(this)">
+        </div>
+
+        <div class="panel-tags-group">
+          <span class="badge-tag">${escapeHTML(item.continuity)}</span>
+          <span class="badge-tag">${escapeHTML(item.phase)}</span>
+          <span class="badge-tag">${escapeHTML(item.saga)}</span>
+          <span class="badge-tag">${escapeHTML(item.type)}</span>
+        </div>
+
+        <p class="panel-description">${escapeHTML(item.description)}</p>
+
+        <div class="panel-actions-row">
+          <button class="btn-toggle-watched ${isWatched ? 'is-watched' : ''}" onclick="toggleWatched('${item.id}')">
+            ${isWatched ? '✓ Watched' : '+ Mark Watched'}
+          </button>
+          <a class="btn-panel-google" href="https://www.google.com/search?q=${encodeURIComponent(item.title + ' ' + item.year)}" target="_blank" title="Cari '${escapeHTML(item.title)} ${item.year}' di Google">
+            🔍 Cari Google
+          </a>
+        </div>
+      `;
+    }
+
+    function handlePanelPosterError(imgElem) {
+      const title = imgElem.dataset.title || 'Marvel Movie';
+      const year = imgElem.dataset.year || '';
+      const parent = imgElem.parentElement;
+      if (parent) {
+        parent.innerHTML = `
+          <div class="fallback-panel-poster">
+            <div style="background:#ffffff; color:#e62429; font-weight:900; padding:0.15rem 0.5rem; font-size:0.75rem; border-radius:3px; margin-bottom:0.5rem;">MARVEL</div>
+            <div style="font-weight:800; font-size:0.95rem; color:#ffffff;">${escapeHTML(title)}</div>
+            <div style="font-size:0.75rem; color:rgba(255,255,255,0.7);">${year}</div>
+          </div>
+        `;
+      }
+    }
+
+    function closeMobilePanel() {
+      document.getElementById('detailPanel').classList.remove('open-mobile');
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+    }
+
+    function populateDropdowns() {
+      const universes = Array.from(new Set(MCU_DATA.map(i => i.continuity)));
+      const uSelect = document.getElementById('filterUniverse');
+      uSelect.innerHTML = '<option value="all">All Universes</option>' + universes.map(u => `<option value="${u}">${u}</option>`).join('');
+
+      const phases = Array.from(new Set(MCU_DATA.map(i => i.phase)));
+      const pSelect = document.getElementById('filterPhase');
+      pSelect.innerHTML = '<option value="all">All Phases</option>' + phases.map(p => `<option value="${p}">${p}</option>`).join('');
+
+      const types = Array.from(new Set(MCU_DATA.map(i => i.type)));
+      const tSelect = document.getElementById('filterType');
+      tSelect.innerHTML = '<option value="all">All Types</option>' + types.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    function setupEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        localStorage.setItem('mcuTrackerTheme', nextTheme);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderApp();
+      });
+
+      document.getElementById('filterUniverse').addEventListener('change', (e) => { state.universe = e.target.value; renderApp(); });
+      document.getElementById('filterPhase').addEventListener('change', (e) => { state.phase = e.target.value; renderApp(); });
+      document.getElementById('filterType').addEventListener('change', (e) => { state.type = e.target.value; renderApp(); });
+      document.getElementById('filterStatus').addEventListener('change', (e) => { state.status = e.target.value; renderApp(); });
+      document.getElementById('sortSelect').addEventListener('change', (e) => { state.sort = e.target.value; renderApp(); });
+    }
+
+    function init() {
+      generateCircularFavicon();
+      loadStorage();
+      document.documentElement.setAttribute('data-theme', state.theme);
+      populateDropdowns();
+      setupEvents();
+      renderApp();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
