@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Marvel Universe Tracker — Lightweight Table Watchlist</title>
-  <meta name="description" content="Clean, responsive, lightweight Marvel Universe movie and series tracker with left-side checklist, Google search links, and instant progress tracking.">
+  <meta name="description" content="Clean, responsive, lightweight Marvel Universe movie and series tracker with left-side checklist, LK21 streaming search links, Google search links, and instant progress tracking.">
   
   <!-- Favicon (Fallback & Initial) -->
   <link id="appFavicon" rel="icon" type="image/jpeg" href="images.jpg">
@@ -105,7 +105,7 @@
       z-index: 100;
       background-color: var(--bg-surface);
       border-bottom: 1px solid var(--border-color);
-      padding: 0.85rem 1.5rem;
+      padding: 0.85rem 1.25rem;
     }
 
     .header-container {
@@ -114,19 +114,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1.25rem;
       flex-wrap: wrap;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .header-logo-img {
-      height: 32px;
-      width: 32px;
+      height: 30px;
+      width: 30px;
       object-fit: cover;
       border-radius: 50%;
       border: 1.5px solid var(--marvel-red);
@@ -135,16 +135,16 @@
     .brand-logo {
       background-color: var(--marvel-red);
       color: #ffffff;
-      padding: 0.2rem 0.6rem;
+      padding: 0.2rem 0.55rem;
       border-radius: var(--radius-sm);
       font-weight: 900;
       letter-spacing: 0.05em;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       text-transform: uppercase;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
     }
 
@@ -153,15 +153,15 @@
       align-items: center;
       gap: 0.85rem;
       flex: 1;
-      max-width: 380px;
+      max-width: 360px;
       background-color: var(--bg-body);
-      padding: 0.5rem 0.9rem;
+      padding: 0.45rem 0.85rem;
       border-radius: var(--radius-full);
       border: 1px solid var(--border-color);
     }
 
     .progress-text {
-      font-size: 0.8rem;
+      font-size: 0.775rem;
       font-weight: 700;
       white-space: nowrap;
       color: var(--marvel-red);
@@ -189,8 +189,8 @@
     }
 
     .theme-toggle-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: var(--radius-full);
       background-color: var(--bg-body);
       border: 1px solid var(--border-color);
@@ -213,22 +213,22 @@
       max-width: 1600px;
       margin: 0 auto;
       width: 100%;
-      padding: 1rem 1.5rem 0.5rem;
+      padding: 0.85rem 1.25rem 0.4rem;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.65rem;
       flex-wrap: wrap;
     }
 
     .search-wrapper {
       position: relative;
       flex: 1;
-      min-width: 260px;
+      min-width: 220px;
     }
 
     .search-icon {
       position: absolute;
-      left: 0.85rem;
+      left: 0.75rem;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-dim);
@@ -237,11 +237,11 @@
 
     .search-input {
       width: 100%;
-      padding: 0.55rem 0.85rem 0.55rem 2.5rem;
+      padding: 0.5rem 0.75rem 0.5rem 2.3rem;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       color: var(--text-main);
       transition: border-color 0.2s ease;
     }
@@ -254,14 +254,25 @@
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
-      padding: 0.55rem 0.75rem;
-      font-size: 0.825rem;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.8rem;
       color: var(--text-main);
       cursor: pointer;
     }
 
     .filter-select:focus, .filter-select:hover {
       border-color: var(--text-muted);
+    }
+
+    .filter-counter-badge {
+      font-size: 0.775rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background-color: var(--bg-surface);
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
     }
 
     /* ==========================================================================
@@ -271,14 +282,24 @@
       max-width: 1600px;
       margin: 0 auto;
       width: 100%;
-      padding: 1rem 1.5rem 2rem;
+      padding: 0.85rem 1.25rem 1.5rem;
       display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 1.5rem;
+      grid-template-columns: 1fr 310px;
+      gap: 1rem;
       flex: 1;
+      transition: grid-template-columns 0.25s ease, gap 0.25s ease;
     }
 
-    @media (max-width: 950px) {
+    .app-layout.panel-closed {
+      grid-template-columns: 1fr 0px;
+      gap: 0;
+    }
+
+    .app-layout.panel-closed .detail-panel {
+      display: none !important;
+    }
+
+    @media (max-width: 1050px) {
       .app-layout {
         grid-template-columns: 1fr;
       }
@@ -297,33 +318,33 @@
     }
 
     .table-wrapper {
-      overflow-x: auto;
       width: 100%;
+      overflow-x: auto;
     }
 
     .data-table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 0.875rem;
+      font-size: 0.825rem;
+      table-layout: auto;
     }
 
     .data-table th {
       background-color: var(--bg-body);
       color: var(--text-dim);
       font-weight: 700;
-      font-size: 0.75rem;
+      font-size: 0.725rem;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.75rem 1rem;
+      letter-spacing: 0.04em;
+      padding: 0.65rem 0.6rem;
       border-bottom: 1px solid var(--border-color);
       white-space: nowrap;
     }
 
     .data-table td {
-      padding: 0.75rem 1rem;
+      padding: 0.65rem 0.6rem;
       border-bottom: 1px solid var(--border-subtle);
-      white-space: nowrap;
       vertical-align: middle;
     }
 
@@ -346,13 +367,15 @@
 
     /* Checkbox Column (Far Left) */
     .check-cell {
-      width: 44px;
+      width: 36px;
       text-align: center;
+      padding-left: 0.6rem !important;
+      padding-right: 0.4rem !important;
     }
 
     .custom-checkbox {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: 2px solid var(--text-dim);
       display: inline-flex;
@@ -361,6 +384,7 @@
       transition: all 0.2s ease;
       cursor: pointer;
       background-color: transparent;
+      font-size: 0.7rem;
     }
 
     .table-row:hover .custom-checkbox {
@@ -376,25 +400,29 @@
     .title-cell-group {
       display: flex;
       flex-direction: column;
+      max-width: 280px;
     }
 
     .cell-title {
       font-weight: 700;
       color: var(--text-main);
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.25;
     }
 
     .cell-subtitle {
-      font-size: 0.775rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
     /* Continuity dot indicator */
     .universe-dot {
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      margin-right: 0.4rem;
+      margin-right: 0.35rem;
     }
 
     .dot-mcu { background-color: var(--dot-mcu); }
@@ -404,35 +432,65 @@
     .dot-legacy { background-color: var(--dot-legacy); }
 
     .badge-tag {
-      font-size: 0.725rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 0.15rem 0.5rem;
+      padding: 0.12rem 0.45rem;
       border-radius: var(--radius-sm);
       background-color: var(--bg-body);
       color: var(--text-muted);
       border: 1px solid var(--border-color);
       display: inline-block;
+      white-space: nowrap;
+    }
+
+    .btn-watch-lk21 {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.725rem;
+      font-weight: 700;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--marvel-red);
+      color: #ffffff;
+      border: 1px solid var(--marvel-red);
+      text-decoration: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-watch-lk21:hover {
+      background-color: var(--marvel-red-hover);
+      border-color: var(--marvel-red-hover);
     }
 
     .btn-search-google {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-      font-size: 0.75rem;
+      gap: 0.25rem;
+      font-size: 0.725rem;
       font-weight: 600;
-      padding: 0.25rem 0.6rem;
+      padding: 0.25rem 0.45rem;
       border-radius: var(--radius-sm);
       background-color: var(--bg-body);
       color: var(--text-main);
       border: 1px solid var(--border-color);
       text-decoration: none;
       transition: all 0.2s ease;
+      white-space: nowrap;
     }
 
     .btn-search-google:hover {
-      background-color: var(--marvel-red);
-      color: #ffffff;
-      border-color: var(--marvel-red);
+      background-color: var(--bg-selected);
+      border-color: var(--text-muted);
+    }
+
+    .actions-cell-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      white-space: nowrap;
     }
 
     /* ==========================================================================
@@ -442,14 +500,14 @@
       background-color: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 1.5rem;
+      padding: 1.25rem;
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 1rem;
       position: sticky;
-      top: 90px;
+      top: 85px;
       height: fit-content;
-      max-height: calc(100vh - 110px);
+      max-height: calc(100vh - 100px);
       overflow-y: auto;
     }
 
@@ -457,25 +515,40 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
     }
 
     .panel-title {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
       font-weight: 800;
       line-height: 1.2;
     }
 
     .panel-meta-text {
-      font-size: 0.825rem;
+      font-size: 0.775rem;
       color: var(--text-muted);
-      margin-top: 0.25rem;
+      margin-top: 0.2rem;
+    }
+
+    .btn-close-panel {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 0.15rem 0.4rem;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+    }
+
+    .btn-close-panel:hover {
+      color: var(--marvel-red);
+      background-color: var(--bg-body);
     }
 
     .panel-poster-container {
       width: 100%;
       aspect-ratio: 16 / 9;
-      max-height: 220px;
+      max-height: 180px;
       border-radius: var(--radius-sm);
       overflow: hidden;
       background-color: var(--bg-body);
@@ -491,53 +564,85 @@
     .panel-tags-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
+      gap: 0.35rem;
     }
 
     .panel-description {
-      font-size: 0.875rem;
+      font-size: 0.825rem;
       color: var(--text-muted);
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
     .panel-actions-row {
       display: flex;
-      gap: 0.6rem;
+      flex-direction: column;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .panel-actions-grid {
+      display: flex;
+      gap: 0.5rem;
       width: 100%;
     }
 
     .btn-toggle-watched {
-      flex: 1;
-      padding: 0.75rem;
+      width: 100%;
+      padding: 0.65rem;
       border-radius: var(--radius-sm);
       font-weight: 700;
-      font-size: 0.875rem;
+      font-size: 0.825rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
-      background-color: var(--marvel-red);
-      color: #ffffff;
-      transition: background-color 0.2s ease;
+      gap: 0.4rem;
+      background-color: var(--bg-body);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      transition: all 0.2s ease;
     }
 
     .btn-toggle-watched:hover {
-      background-color: var(--marvel-red-hover);
+      border-color: var(--text-muted);
     }
 
     .btn-toggle-watched.is-watched {
       background-color: #2ecc71;
+      border-color: #2ecc71;
+      color: #ffffff;
     }
 
     .btn-toggle-watched.is-watched:hover {
       background-color: #27ae60;
     }
 
-    .btn-panel-google {
-      padding: 0.75rem 1rem;
+    .btn-panel-lk21 {
+      flex: 1;
+      padding: 0.65rem;
       border-radius: var(--radius-sm);
       font-weight: 700;
-      font-size: 0.875rem;
+      font-size: 0.825rem;
+      background-color: var(--marvel-red);
+      border: 1px solid var(--marvel-red);
+      color: #ffffff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-panel-lk21:hover {
+      background-color: var(--marvel-red-hover);
+      border-color: var(--marvel-red-hover);
+    }
+
+    .btn-panel-google {
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.825rem;
       background-color: var(--bg-body);
       border: 1px solid var(--border-color);
       color: var(--text-main);
@@ -545,13 +650,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
+      gap: 0.35rem;
       transition: all 0.2s ease;
     }
 
     .btn-panel-google:hover {
-      border-color: var(--marvel-red);
-      color: var(--marvel-red);
+      border-color: var(--text-muted);
     }
 
     .fallback-panel-poster {
@@ -567,7 +671,7 @@
     }
 
     /* Mobile drawer overlay mode */
-    @media (max-width: 950px) {
+    @media (max-width: 1050px) {
       .detail-panel {
         position: fixed;
         bottom: 0;
@@ -637,6 +741,10 @@
       <option value="newest">Newest</option>
       <option value="az">A – Z</option>
     </select>
+    
+    <div id="filterCountInfo" class="filter-counter-badge">
+      Menampilkan 131 film
+    </div>
   </div>
 
   <!-- ==========================================================================
@@ -651,12 +759,12 @@
           <thead>
             <tr>
               <th class="check-cell" title="Mark as Watched">✓</th>
-              <th style="width: 50px;">#</th>
+              <th style="width: 40px;">#</th>
               <th>Description / Title</th>
-              <th>Year</th>
+              <th style="width: 55px;">Year</th>
               <th>Universe / Continuity</th>
-              <th>Type</th>
-              <th style="text-align: center; width: 90px;">Search</th>
+              <th style="width: 65px;">Type</th>
+              <th style="text-align: center; width: 120px;">Aksi</th>
             </tr>
           </thead>
           <tbody id="tableBody">
@@ -834,7 +942,8 @@
       sort: 'mcuOrder',
       selectedId: MCU_DATA[0].id,
       theme: 'dark',
-      watched: {}
+      watched: {},
+      isPanelOpen: true
     };
 
     /* 3. GENERATE DYNAMIC CIRCULAR FAVICON */
@@ -948,9 +1057,22 @@
       });
     }
 
+    /* LK21 DIRECT STREAMING SEARCH HELPER */
+    function openLK21Search(title) {
+      const cleanTitle = title.replace(/:/g, '').replace(/—/g, '-').trim();
+      const query = encodeURIComponent(cleanTitle);
+      window.open(`https://tv12.lk21official.cc/search?s=${query}`, '_blank');
+    }
+
     function openGoogleSearch(title, year) {
       const query = encodeURIComponent(`${title} ${year}`);
       window.open(`https://www.google.com/search?q=${query}`, '_blank');
+    }
+
+    function closeDetailPanel() {
+      state.isPanelOpen = false;
+      document.querySelector('.app-layout').classList.add('panel-closed');
+      document.getElementById('detailPanel').classList.remove('open-mobile');
     }
 
     /* 8. RENDER TABLE & PANEL */
@@ -964,20 +1086,29 @@
       document.getElementById('progressBarFill').style.width = `${percent}%`;
 
       const filtered = getFilteredData();
+      
+      // Update Filter Counter Badge
+      const counterElem = document.getElementById('filterCountInfo');
+      if (filtered.length === totalCount) {
+        counterElem.innerHTML = `Menampilkan <strong style="color:var(--text-main);">${totalCount}</strong> film`;
+      } else {
+        counterElem.innerHTML = `Menampilkan <strong style="color:var(--marvel-red);">${filtered.length}</strong> dari <strong>${totalCount}</strong> film`;
+      }
+
       const tbody = document.getElementById('tableBody');
 
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="7" style="text-align:center; padding:3rem; color:var(--text-muted);">
-              No Marvel titles found. Try adjusting your search query or filters.
+              Tidak ada film Marvel yang ditemukan. Coba ubah pencarian atau filter Anda.
             </td>
           </tr>
         `;
       } else {
         tbody.innerHTML = filtered.map(item => {
           const isWatched = !!state.watched[item.id];
-          const isSelected = state.selectedId === item.id;
+          const isSelected = state.selectedId === item.id && state.isPanelOpen;
           const dotClass = getDotClass(item.continuity);
 
           return `
@@ -1001,9 +1132,14 @@
               </td>
               <td><span class="badge-tag">${escapeHTML(item.type)}</span></td>
               <td style="text-align:center;" onclick="event.stopPropagation();">
-                <button class="btn-search-google" onclick="openGoogleSearch('${escapeHTML(item.title)}', '${item.year}')" title="Cari '${escapeHTML(item.title)} ${item.year}' di Google">
-                  🔍 Cari
-                </button>
+                <div class="actions-cell-wrapper">
+                  <button class="btn-watch-lk21" onclick="openLK21Search('${escapeHTML(item.title)}')" title="Nonton '${escapeHTML(item.title)}' di LK21">
+                    🎬 Nonton
+                  </button>
+                  <button class="btn-search-google" onclick="openGoogleSearch('${escapeHTML(item.title)}', '${item.year}')" title="Cari di Google">
+                    🔍
+                  </button>
+                </div>
               </td>
             </tr>
           `;
@@ -1015,6 +1151,8 @@
 
     function selectRow(id) {
       state.selectedId = id;
+      state.isPanelOpen = true;
+      document.querySelector('.app-layout').classList.remove('panel-closed');
       renderApp();
       const panel = document.getElementById('detailPanel');
       panel.classList.add('open-mobile');
@@ -1024,6 +1162,7 @@
       const item = MCU_DATA.find(i => i.id === state.selectedId) || MCU_DATA[0];
       const isWatched = !!state.watched[item.id];
       const panel = document.getElementById('detailPanel');
+      const cleanTitle = item.title.replace(/:/g, '').replace(/—/g, '-').trim();
 
       panel.innerHTML = `
         <div class="panel-header">
@@ -1031,7 +1170,7 @@
             <div class="panel-title">${escapeHTML(item.title)}</div>
             <div class="panel-meta-text">Released ${item.releaseDate} (${item.year})</div>
           </div>
-          <button style="font-size:1.2rem; color:var(--text-dim);" onclick="closeMobilePanel()">✕</button>
+          <button class="btn-close-panel" onclick="closeDetailPanel()" title="Tutup Detail Panel">✕</button>
         </div>
 
         <div class="panel-poster-container">
@@ -1048,12 +1187,17 @@
         <p class="panel-description">${escapeHTML(item.description)}</p>
 
         <div class="panel-actions-row">
+          <div class="panel-actions-grid">
+            <a class="btn-panel-lk21" href="https://tv12.lk21official.cc/search?s=${encodeURIComponent(cleanTitle)}" target="_blank" title="Nonton ${escapeHTML(item.title)} di LK21">
+              🎬 Nonton LK21
+            </a>
+            <a class="btn-panel-google" href="https://www.google.com/search?q=${encodeURIComponent(item.title + ' ' + item.year)}" target="_blank" title="Cari '${escapeHTML(item.title)} ${item.year}' di Google">
+              🔍 Google
+            </a>
+          </div>
           <button class="btn-toggle-watched ${isWatched ? 'is-watched' : ''}" onclick="toggleWatched('${item.id}')">
-            ${isWatched ? '✓ Watched' : '+ Mark Watched'}
+            ${isWatched ? '✓ Sudah Ditonton' : '+ Tandai Sudah Nonton'}
           </button>
-          <a class="btn-panel-google" href="https://www.google.com/search?q=${encodeURIComponent(item.title + ' ' + item.year)}" target="_blank" title="Cari '${escapeHTML(item.title)} ${item.year}' di Google">
-            🔍 Cari Google
-          </a>
         </div>
       `;
     }
@@ -1074,7 +1218,7 @@
     }
 
     function closeMobilePanel() {
-      document.getElementById('detailPanel').classList.remove('open-mobile');
+      closeDetailPanel();
     }
 
     function escapeHTML(str) {
